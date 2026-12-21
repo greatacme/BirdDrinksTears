@@ -4,6 +4,7 @@
   const CONFIG = window.MAP_CONFIG;
   const CATEGORIES = window.MAP_CATEGORIES;
   const STORAGE_KEY = 'nunmase_custom_pins_v1';
+  const FAVORITES_KEY = 'nunmase_favorites_v1';
 
   // Korean Chosung extraction for 초성 검색 (e.g., ㅊㅎ -> 최후의 대장간)
   const CHOSUNG = [
@@ -36,6 +37,7 @@
   const state = {
     locations: [...window.MAP_LOCATIONS],
     customPins: [],
+    favorites: new Set(),
     selectedId: null,
     activeCategory: 'all',
     searchQuery: '',
@@ -54,7 +56,7 @@
     animId: null
   };
 
-  // Load saved custom pins
+  // Load saved custom pins & favorites
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     if (Array.isArray(saved)) {
@@ -63,6 +65,48 @@
     }
   } catch (e) {
     console.warn('Could not load custom pins:', e);
+  }
+  try {
+    const savedFavs = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+    if (Array.isArray(savedFavs)) {
+      state.favorites = new Set(savedFavs);
+    }
+  } catch (e) {
+    console.warn('Could not load favorites:', e);
+  }
+
+  function saveFavorites() {
+    try {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify([...state.favorites]));
+    } catch (e) {
+      console.warn('Could not save favorites:', e);
+    }
+  }
+
+  function isFavorite(id) {
+    return state.favorites.has(id);
+  }
+
+  function updateInfoFavButton(id) {
+    const fav = isFavorite(id);
+    btnInfoFav.classList.toggle('is-fav', fav);
+    btnInfoFav.textContent = fav ? '★ 즐겨찾기됨' : '☆ 즐겨찾기';
+  }
+
+  function toggleFavorite(id) {
+    if (!id) return;
+    if (state.favorites.has(id)) {
+      state.favorites.delete(id);
+    } else {
+      state.favorites.add(id);
+    }
+    saveFavorites();
+    if (state.selectedId === id) {
+      updateInfoFavButton(id);
+    }
+    renderCategories();
+    renderResults();
+    renderPins();
   }
 
   // ================= DOM Elements =================
@@ -97,6 +141,7 @@
   const infoDesc = document.getElementById('info-desc');
   const btnCloseInfo = document.getElementById('btn-close-info');
   const btnInfoZoom = document.getElementById('btn-info-zoom');
+  const btnInfoFav = document.getElementById('btn-info-fav');
   const btnInfoDelete = document.getElementById('btn-info-delete');
 
   const coordReadout = document.getElementById('coord-readout');
@@ -301,7 +346,9 @@
     const isCho = qNorm.length > 0 && isChosungQuery(qNorm);
 
     return state.locations.filter((loc) => {
-      if (state.activeCategory !== 'all' && loc.category !== state.activeCategory) {
+      if (state.activeCategory === 'favorites') {
+        if (!state.favorites.has(loc.id)) return false;
+      } else if (state.activeCategory !== 'all' && loc.category !== state.activeCategory) {
         return false;
       }
       if (!qNorm) return true;
@@ -359,9 +406,20 @@
   // ================= Rendering =================
   function renderCategories() {
     categoryChipsEl.innerHTML = '';
-    Object.entries(CATEGORIES).forEach(([key, meta]) => {
+    const entries = Object.entries(CATEGORIES);
+    // Insert personal favorites chip right after 'all'
+    const favCount = state.favorites.size;
+    const allChips = [
+      entries[0],
+      ['favorites', { label: favCount > 0 ? `★ 즐겨찾기 ${favCount}` : '★ 즐겨찾기' }],
+      ...entries.slice(1)
+    ];
+
+    allChips.forEach(([key, meta]) => {
       const btn = document.createElement('button');
-      btn.className = 'chip' + (state.activeCategory === key ? ' active' : '');
+      btn.className = 'chip' +
+        (key === 'favorites' ? ' chip-fav' : '') +
+        (state.activeCategory === key ? ' active' : '');
       btn.textContent = meta.label;
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', state.activeCategory === key ? 'true' : 'false');
@@ -382,17 +440,27 @@
     searchResultsEl.innerHTML = '';
 
     if (list.length === 0) {
-      searchResultsEl.innerHTML = `
-        <div class="empty-state">
-          일치하는 지명이 없습니다.<br/>
-          초성(예: <strong>ㅎㅇㅅ</strong>, <strong>ㄱㄹㅈ</strong>)이나<br/>
-          다른 키워드로 검색해 보세요.
-        </div>`;
+      if (state.activeCategory === 'favorites' && !state.searchQuery.trim()) {
+        searchResultsEl.innerHTML = `
+          <div class="empty-state">
+            저장된 즐겨찾기가 없습니다.<br/>
+            지명 옆의 <strong>☆</strong> 버튼이나 정보 카드의<br/>
+            <strong>☆ 즐겨찾기</strong>를 눌러 추가해 보세요.
+          </div>`;
+      } else {
+        searchResultsEl.innerHTML = `
+          <div class="empty-state">
+            일치하는 지명이 없습니다.<br/>
+            초성(예: <strong>ㅎㅇㅅ</strong>, <strong>ㄱㄹㅈ</strong>)이나<br/>
+            다른 키워드로 검색해 보세요.
+          </div>`;
+      }
       return;
     }
 
     list.forEach((loc, idx) => {
       const cat = CATEGORIES[loc.category] || CATEGORIES.city;
+      const fav = isFavorite(loc.id);
       const item = document.createElement('div');
       item.className = 'result-item' +
         (loc.id === state.selectedId ? ' selected-item' : '') +
@@ -403,8 +471,15 @@
           <span class="result-dot" style="background:${cat.color}"></span>
           <span class="result-name">${highlightMatch(loc.name, state.searchQuery)}</span>
         </div>
-        <span class="result-region">${escapeHtml(loc.region || cat.label)}</span>
+        <div class="result-right">
+          <span class="result-region">${escapeHtml(loc.region || cat.label)}</span>
+          <button class="fav-star-btn${fav ? ' is-fav' : ''}" title="${fav ? '즐겨찾기 해제' : '즐겨찾기 추가'}" aria-label="즐겨찾기 토글">${fav ? '★' : '☆'}</button>
+        </div>
       `;
+      item.querySelector('.fav-star-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFavorite(loc.id);
+      });
       item.addEventListener('click', () => selectLocation(loc.id, true));
       searchResultsEl.appendChild(item);
     });
@@ -422,9 +497,9 @@
     } else if (state.pinDisplayMode === 'all' || (state.hdLabels && isHighZoom && state.pinDisplayMode !== 'selected')) {
       visiblePins = state.locations;
     } else if (state.pinDisplayMode === 'featured') {
-      visiblePins = state.locations.filter((l) => l.featured || l.custom || l.id === state.selectedId);
+      visiblePins = state.locations.filter((l) => l.featured || l.custom || state.favorites.has(l.id) || l.id === state.selectedId);
     } else {
-      visiblePins = state.locations.filter((l) => l.id === state.selectedId || l.custom);
+      visiblePins = state.locations.filter((l) => l.id === state.selectedId || l.custom || state.favorites.has(l.id));
     }
 
     const vw = viewport.clientWidth;
@@ -435,11 +510,13 @@
       const cat = CATEGORIES[loc.category] || CATEGORIES.city;
       const pin = document.createElement('div');
       const isSelected = loc.id === state.selectedId;
-      const showLabel = isSelected ||
+      const fav = isFavorite(loc.id);
+      const showLabel = isSelected || fav ||
         (state.hdLabels && (loc.featured || isHighZoom || hasSearch || loc.custom));
 
       pin.className = `map-pin cat-${loc.category}` +
         (loc.featured ? ' featured' : '') +
+        (fav ? ' favorited' : '') +
         (isSelected ? ' selected' : '') +
         (showLabel ? ' show-label' : '');
       pin.dataset.x = loc.x;
@@ -456,7 +533,7 @@
       pin.style.setProperty('--pin-color', cat.color);
       pin.title = `${loc.name} (${loc.region || cat.label})`;
       pin.innerHTML = `
-        <span class="map-pin-label">${escapeHtml(loc.name)}</span>
+        <span class="map-pin-label">${fav ? '★ ' : ''}${escapeHtml(loc.name)}</span>
         <span class="map-pin-dot"></span>
       `;
       pin.addEventListener('click', (e) => {
@@ -505,6 +582,7 @@
     infoMeta.textContent = `${loc.region || '대륙'} · 좌표 (${Math.round(loc.x)}, ${Math.round(loc.y)})`;
     infoDesc.textContent = loc.desc || '지도에 표기된 지명입니다. 확대해서 주변 지형과 인접 도시를 살펴보세요.';
     btnInfoDelete.classList.toggle('hidden', !loc.custom);
+    updateInfoFavButton(loc.id);
     infoCard.classList.remove('hidden');
 
     renderResults();
@@ -828,11 +906,19 @@
     if (loc) flyTo(loc.x, loc.y, 4.0);
   });
 
+  btnInfoFav.addEventListener('click', () => {
+    if (state.selectedId) toggleFavorite(state.selectedId);
+  });
+
   btnInfoDelete.addEventListener('click', () => {
     const loc = state.locations.find((l) => l.id === state.selectedId);
     if (!loc || !loc.custom) return;
     state.customPins = state.customPins.filter((p) => p.id !== loc.id);
     state.locations = [...window.MAP_LOCATIONS, ...state.customPins];
+    if (state.favorites.delete(loc.id)) {
+      saveFavorites();
+      renderCategories();
+    }
     saveCustomPins();
     clearSelection();
   });

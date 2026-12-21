@@ -195,6 +195,10 @@ html, body {
   cursor: pointer;
 }
 
+.map-pin.favorited .map-pin-dot {
+  box-shadow: 0 0 0 2.5px #d99b26, 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
 .map-pin.selected {
   z-index: 35;
 }
@@ -409,6 +413,17 @@ html, body {
   font-weight: 600;
 }
 
+.chip.chip-fav {
+  border-color: rgba(184, 121, 24, 0.45);
+  color: #8f5c10;
+}
+
+.chip.chip-fav.active {
+  background: #b87918;
+  color: #fffaf0;
+  border-color: #b87918;
+}
+
 .search-results {
   overflow-y: auto;
   flex: 1;
@@ -477,10 +492,38 @@ html, body {
   padding: 0 1px;
 }
 
+.result-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .result-region {
   font-size: 11px;
   color: var(--ink-muted);
   flex-shrink: 0;
+}
+
+.fav-star-btn {
+  border: none;
+  background: transparent;
+  color: rgba(120, 92, 56, 0.4);
+  font-size: 14px;
+  line-height: 1;
+  padding: 2px 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.fav-star-btn:hover {
+  color: #c68622;
+  transform: scale(1.18);
+}
+
+.fav-star-btn.is-fav {
+  color: #c68622;
 }
 
 .empty-state {
@@ -663,6 +706,16 @@ html, body {
 
 .mini-btn.primary:hover {
   background: #3a2d20;
+}
+
+.mini-btn.fav-btn.is-fav {
+  background: #b87918;
+  color: #fffaf0;
+  border-color: #b87918;
+}
+
+.mini-btn.fav-btn.is-fav:hover {
+  background: #9e6510;
 }
 
 .mini-btn.danger {
