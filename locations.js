@@ -114,9 +114,9 @@ window.MAP_LOCATIONS = [
     desc: '북부와 중부를 가르는 험준한 대산맥. 유료도로당이 관리하는 시구리아트 유료도로가 관통합니다.'
   },
   {
-    id: 'mt-chijun',
-    name: '치준 산맥',
-    aliases: ['치준'],
+    id: 'mt-kijun',
+    name: '키준 산맥',
+    aliases: ['키준'],
     category: 'mountain',
     region: '북부 중앙',
     x: 493, y: 244,
