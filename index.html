@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>눈물을 마시는 새 전자지도 — The Bird That Drinks Tears Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Interactive Map Viewport -->
+    <div id="map-viewport" tabindex="0" aria-label="눈물을 마시는 새 인터랙티브 지도">
+      <div id="map-stage">
+        <picture>
+          <source srcset="map_4k_v2.webp" type="image/webp" />
+          <img id="map-image" src="map_4k_v2.jpg" width="4096" height="2968" alt="눈물을 마시는 새 4K 세계 지도" draggable="false" />
+        </picture>
+      </div>
+      <!-- Native 1:1 Screen-Space Vector Overlay (never blurs at any zoom!) -->
+      <div id="screen-overlay">
+        <svg id="screen-svg"></svg>
+        <div id="screen-pulse-layer"></div>
+        <div id="screen-pins-layer"></div>
+      </div>
+    </div>
+
+    <!-- Top-Left Search & Directory Panel -->
+    <aside id="sidebar" class="glass-panel">
+      <div class="sidebar-header">
+        <div class="title-block">
+          <h1>눈물을 마시는 새</h1>
+          <p class="subtitle">Interactive Atlas · <span id="location-count">0</span>개 지명</p>
+        </div>
+        <button id="btn-toggle-sidebar" class="icon-btn" title="패널 접기/펼치기" aria-label="패널 접기/펼치기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <div class="search-box-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="지명 또는 초성 검색 (예: 하인샤, ㅊㅎ, ㄱㄹㅈ)"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="btn-clear-search" class="clear-btn hidden" title="검색어 지우기" aria-label="검색어 지우기">&times;</button>
+        <kbd class="shortcut-hint">/</kbd>
+      </div>
+
+      <div id="category-chips" class="category-chips" role="tablist" aria-label="카테고리 필터"></div>
+
+      <div id="search-results" class="search-results" role="listbox" aria-label="검색 결과"></div>
+    </aside>
+
+    <!-- Floating Re-open Button when sidebar is collapsed -->
+    <button id="btn-open-sidebar" class="glass-panel floating-open-btn hidden" title="검색 패널 열기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>지명 검색</span>
+    </button>
+
+    <!-- Top-Right Toolbar -->
+    <div id="toolbar" class="glass-panel">
+      <div class="tool-group">
+        <button id="btn-hd-labels" class="tool-btn active" title="확대해도 뭉개지지 않는 선명한 벡터 지명 표시">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>HD 지명</span>
+        </button>
+        <button id="btn-pin-mode" class="tool-btn" title="지도 핀 표시 전환">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="pin-mode-label">주요 핀</span>
+        </button>
+        <button id="btn-add-pin" class="tool-btn" title="지도 클릭하여 사용자 핀 추가">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>핀 추가</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Banner (Add Pin) -->
+    <div id="mode-banner" class="glass-panel hidden">
+      <span id="mode-banner-text"></span>
+      <div class="mode-banner-actions">
+        <button id="btn-mode-exit" class="mini-btn primary">종료</button>
+      </div>
+    </div>
+
+    <!-- Selected Location Info Card (Bottom-Center / Bottom-Left) -->
+    <div id="info-card" class="glass-panel hidden" role="region" aria-live="polite">
+      <div class="info-card-header">
+        <div>
+          <span id="info-badge" class="badge"></span>
+          <h2 id="info-name"></h2>
+        </div>
+        <button id="btn-close-info" class="icon-btn" title="닫기" aria-label="닫기">&times;</button>
+      </div>
+      <p id="info-meta" class="info-meta"></p>
+      <p id="info-desc" class="info-desc"></p>
+      <div class="info-actions">
+        <button id="btn-info-zoom" class="mini-btn primary">확대해서 보기</button>
+        <button id="btn-info-delete" class="mini-btn danger hidden">삭제</button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Zoom Controls & Minimap -->
+    <div id="bottom-right-controls">
+      <div id="coord-readout" class="glass-panel">X: 512 · Y: 371 · 100%</div>
+      <div id="minimap-wrap" class="glass-panel" title="미니맵 (클릭/드래그로 이동)">
+        <img src="map.jpg" alt="미니맵" draggable="false" />
+        <div id="minimap-viewport"></div>
+        <div id="minimap-pin" class="hidden"></div>
+      </div>
+      <div id="zoom-controls" class="glass-panel">
+        <button id="btn-zoom-in" class="zoom-btn" title="확대 (+)">+</button>
+        <button id="btn-zoom-out" class="zoom-btn" title="축소 (-)">&minus;</button>
+        <button id="btn-zoom-reset" class="zoom-btn" title="전체 지도 보기 (0)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Pin Modal -->
+    <div id="pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+      <div class="modal-box glass-panel">
+        <h3 id="pin-modal-title">새 지명 핀 추가</h3>
+        <p id="pin-modal-coords" class="modal-sub"></p>
+        <form id="pin-form">
+          <label>
+            <span>지명 *</span>
+            <input id="pin-input-name" type="text" required placeholder="예: 아라짓 왕궁" />
+          </label>
+          <label>
+            <span>분류</span>
+            <select id="pin-input-category">
+              <option value="landmark">주요 명소</option>
+              <option value="city">북부 도시</option>
+              <option value="graju">남부 그라쥬</option>
+              <option value="mountain">산맥</option>
+              <option value="region">지역</option>
+              <option value="sea">바다</option>
+            </select>
+          </label>
+          <label>
+            <span>메모 (선택)</span>
+            <textarea id="pin-input-desc" rows="2" placeholder="이 위치에 대한 메모를 입력하세요."></textarea>
+          </label>
+          <div class="modal-actions">
+            <button type="button" id="btn-pin-cancel" class="mini-btn">취소</button>
+            <button type="submit" class="mini-btn primary">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="locations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
