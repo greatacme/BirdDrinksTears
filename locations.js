@@ -289,7 +289,7 @@ window.MAP_LOCATIONS = [
   { id: 'dabi-graju',  name: '다비그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 868, y: 545 },
   { id: 'kyuno-graju', name: '큐노그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 479, y: 553 },
   { id: 'naks-graju',  name: '낙스그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 538, y: 553 },
-  { id: 'hamen-graju', name: '하멘그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 722, y: 563 },
+  { id: 'haten-graju', name: '하텐그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 722, y: 563 },
   { id: 'jido-graju',  name: '지도그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 820, y: 562 },
   { id: 'balra-graju', name: '발라그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 449, y: 613 },
   { id: 'kachu-graju', name: '카추그라쥬', aliases: ['그라쥬', '나가', '키보렌'], category: 'graju', region: '남부 (키보렌)', x: 517, y: 595 },
