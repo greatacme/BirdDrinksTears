@@ -651,8 +651,28 @@
     applyTransform();
   });
 
+  function findNearestLocationAtScreen(clientX, clientY, maxScreenDist = 22) {
+    const rect = viewport.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    let best = null;
+    let bestDist = maxScreenDist;
+    for (const loc of state.locations) {
+      const { sx, sy } = mapToScreen(loc.x, loc.y);
+      const d = Math.hypot(sx - px, sy - py);
+      if (d < bestDist) {
+        bestDist = d;
+        best = loc;
+      }
+    }
+    return best;
+  }
+
   function endPointer(e) {
     activePointers.delete(e.pointerId);
+    if (viewport.hasPointerCapture && viewport.hasPointerCapture(e.pointerId)) {
+      try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
     if (activePointers.size < 2) lastPinchDist = null;
     if (isDragging) {
       isDragging = false;
@@ -662,6 +682,13 @@
         if (pt.x >= 0 && pt.x <= CONFIG.width && pt.y >= 0 && pt.y <= CONFIG.height) {
           if (state.toolMode === 'add-pin') {
             openPinModal(pt.x, pt.y);
+          } else if (state.toolMode === 'browse') {
+            const nearest = findNearestLocationAtScreen(e.clientX, e.clientY, 22);
+            if (nearest) {
+              selectLocation(nearest.id, false);
+            } else if (state.selectedId) {
+              clearSelection();
+            }
           }
         }
       }
