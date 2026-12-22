@@ -182,7 +182,7 @@ window.MAP_LOCATIONS = [
   { id: 'nanabeun',   name: '나나본',   aliases: [], category: 'city', region: '북서부', x: 398, y: 220 },
   { id: 'janhail',    name: '잔하일',   aliases: [], category: 'city', region: '북서부', x: 327, y: 236 },
   { id: 'sibin',      name: '시빈',     aliases: [], category: 'city', region: '북서부', x: 314, y: 252 },
-  { id: 'sequerado',  name: '세쿼라도', aliases: [], category: 'city', region: '북서부', x: 327, y: 251 },
+  { id: 'sequerado',  name: '세퀴라도', aliases: [], category: 'city', region: '북서부', x: 327, y: 251 },
   { id: 'norejo',     name: '노레조',   aliases: [], category: 'city', region: '북서부', x: 270, y: 267 },
   { id: 'hareulsen',  name: '하글센',   aliases: [], category: 'city', region: '북서부', x: 300, y: 277 },
   { id: 'pansai',     name: '판사이',   aliases: [], category: 'city', region: '북서부', x: 360, y: 286 },
@@ -242,7 +242,7 @@ window.MAP_LOCATIONS = [
   // ========================
   // 7. 서남부 & 중남부 도시·마을
   // ========================
-  { id: 'salbeun',    name: '살븐',     aliases: [], category: 'city', region: '서남부', x: 425, y: 367 },
+  { id: 'salbeun',    name: '살본',     aliases: [], category: 'city', region: '서남부', x: 425, y: 367 },
   { id: 'hais',       name: '하이스',   aliases: [], category: 'city', region: '서남부', x: 451, y: 374 },
   { id: 'jinjil',     name: '진젤',     aliases: [], category: 'city', region: '서남부', x: 152, y: 394 },
   { id: 'hoekban',    name: '획반',     aliases: [], category: 'city', region: '서남부', x: 179, y: 394 },
@@ -259,7 +259,7 @@ window.MAP_LOCATIONS = [
   { id: 'monechi',    name: '모네치',   aliases: [], category: 'city', region: '서남부', x: 219, y: 441 },
   { id: 'piwide',     name: '피위데',   aliases: [], category: 'city', region: '서남부', x: 272, y: 440 },
   { id: 'siajil',     name: '시아질',   aliases: [], category: 'city', region: '서남부', x: 214, y: 465 },
-  { id: 'aroi',       name: '아로이',   aliases: [], category: 'city', region: '서남부', x: 221, y: 474 },
+  { id: 'aroi',       name: '나로이',   aliases: [], category: 'city', region: '서남부', x: 221, y: 474 },
 
   { id: 'shurados',   name: '슈라도스', aliases: [], category: 'city', region: '중남부', x: 512, y: 386 },
   { id: 'roseiz',     name: '로세이즈', aliases: [], category: 'city', region: '중남부', x: 582, y: 384 },
