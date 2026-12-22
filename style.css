@@ -170,6 +170,12 @@ html, body {
   letter-spacing: 0.12em;
 }
 
+.map-pin.cat-island .map-pin-label {
+  color: #185148;
+  background: rgba(234, 244, 240, 0.92);
+  border-color: rgba(42, 123, 111, 0.42);
+}
+
 .map-pin.cat-mountain .map-pin-label,
 .map-pin.cat-region .map-pin-label {
   color: #3b2614;

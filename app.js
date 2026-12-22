@@ -66,10 +66,33 @@
   } catch (e) {
     console.warn('Could not load custom pins:', e);
   }
+  const ID_MIGRATION = {
+    'reg-punhen': 'reg-punten', 'arara': 'matora', 'luck': 'reokeu', 'guryun': 'gurun',
+    'ui-graju': 'mui-graju', 'balra-graju': 'balta-graju', 'heho-graju': 'heto-graju',
+    'jenarin': 'kenarin', 'hareulsen': 'hageulsen', 'ruma': 'tuma', 'budu': 'bunu',
+    'masidak': 'kasida', 'hanrak': 'kanrak', 'solbin': 'olen', 'kanali': 'kanalti',
+    'aihon': 'aiton', 'dipam': 'dipap', 'jamiachi': 'jaiachi', 'dahodra': 'dahodni',
+    'dandang': 'dantam', 'helsri': 'relsri', 'bamalnuri': 'baralnuri', 'prawa': 'pramoe',
+    'jambasi': 'jambai', 'manona': 'mamona', 'ryuang': 'dyuang', 'gwiding': 'jwidim',
+    'kalidon': 'kalido', 'aroi': 'naroi', 'kaboro': 'jaboro', 'esihen': 'pechiren',
+    'seopbeo': 'seombeo', 'jiraljeo': 'kitaljeo', 'jima-graju': 'jika-graju',
+    'somi-graju': 'sori-graju', 'jeulpi-graju': 'jupi-graju', 'parel': 'gwatel'
+  };
   try {
     const savedFavs = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
     if (Array.isArray(savedFavs)) {
-      state.favorites = new Set(savedFavs);
+      let migrated = false;
+      const normalized = savedFavs.map((id) => {
+        if (ID_MIGRATION[id]) {
+          migrated = true;
+          return ID_MIGRATION[id];
+        }
+        return id;
+      });
+      state.favorites = new Set(normalized);
+      if (migrated) {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify([...state.favorites]));
+      }
     }
   } catch (e) {
     console.warn('Could not load favorites:', e);
