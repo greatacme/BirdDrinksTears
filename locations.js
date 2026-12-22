@@ -126,7 +126,7 @@ window.MAP_LOCATIONS = [
   {
     id: 'mt-jireoquarter',
     name: '지러쿼터 산맥',
-    aliases: ['지러쿼터', '짓럭쿼터'],
+    aliases: ['지러쿼터'],
     category: 'mountain',
     region: '북서부',
     x: 250, y: 270,
